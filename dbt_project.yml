@@ -1,0 +1,23 @@
+name: retail_analytics
+version: '1.0.0'
+config-version: 2
+profile: retail_analytics
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+models:
+  retail_analytics:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
+seeds:
+  retail_analytics:
+    raw_orders:
+      +column_types:
+        order_id: varchar
+        customer_id: varchar
+        order_date: varchar
+        amount: varchar
+        status: varchar
+        updated_at: varchar

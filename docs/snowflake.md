@@ -1,0 +1,7 @@
+# Snowflake deployment and interview notes
+
+Use an authorized sandbox account with an existing database, warehouse and schema. Configure SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER, SNOWFLAKE_ROLE, SNOWFLAKE_DATABASE, SNOWFLAKE_WAREHOUSE, SNOWFLAKE_SCHEMA and DBT_ENV_SECRET_SNOWFLAKE_PASSWORD in the shell or approved secret store. Do not commit credentials. Password auth is an illustrative profile; use your organization's supported authentication method. Install requirements-snowflake.txt separately, run dbt debug --profiles-dir profiles/snowflake, then dbt build --profiles-dir profiles/snowflake. Use a small auto-suspending warehouse and monitor costs. No live Snowflake execution is included.
+
+Interview topics: compute/storage separation, virtual warehouses, micro-partition pruning, query profile, role-based access, staging vs marts, ref and DAG dependencies, incremental MERGE vs full refresh, data tests, dimensional modeling, snapshots and SCD2.
+
+Model grain: one fact per order, one dimension per customer, one mart row per day and region. Source versions must have unique (order_id, updated_at), and newer versions must have strictly higher timestamps. A late older version cannot regress the fact. Same-timestamp corrections, deletes and dimension history are not supported. Source conflicts fail a test but dbt builds are not atomic across models; fix the source and rebuild before publishing reports. Invalid casts fail the build. CI verifies DuckDB only, not Snowflake dialect execution.

@@ -1,0 +1,22 @@
+name: dbt integration
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: dbt build --profiles-dir profiles/local
+      - run: dbt build --profiles-dir profiles/local
+      - run: python verify.py
+      - name: Simulate late and new changes
+        run: |
+          printf '%s\n' 'O1,C1,2026-01-01,110.00,paid,2026-01-01 10:30:00' 'O2,C2,2026-01-01,200.00,cancelled,2026-01-02 10:00:00' 'O5,C2,2026-01-02,75.00,paid,2026-01-02 12:00:00' >> seeds/raw_orders.csv
+          dbt build --profiles-dir profiles/local
+          dbt build --profiles-dir profiles/local
+          python verify.py --updated
